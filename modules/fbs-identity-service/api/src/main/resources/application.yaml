@@ -74,3 +74,4 @@ security:
       store-password: ${OIDC_SIGNING_KEY_STORE_PASSWORD}
       alias: ${OIDC_SIGNING_KEY_ALIAS:identity-signing}
       key-password: ${OIDC_SIGNING_KEY_PASSWORD}
+      auto-generate: ${OIDC_SIGNING_KEY_AUTO_GENERATE:false}

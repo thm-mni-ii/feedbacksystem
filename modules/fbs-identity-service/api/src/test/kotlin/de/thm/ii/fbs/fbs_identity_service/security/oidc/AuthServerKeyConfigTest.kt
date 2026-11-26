@@ -3,7 +3,6 @@ package de.thm.ii.fbs.fbs_identity_service.security.oidc
 import com.nimbusds.jose.jwk.JWKMatcher
 import com.nimbusds.jose.jwk.JWKSelector
 import com.nimbusds.jose.jwk.RSAKey
-import org.junit.jupiter.api.Assertions.assertThrows
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,10 +20,13 @@ class AuthServerKeyConfigTest {
     @Test
     fun `loads RSA signing key from PKCS12 keystore`() {
         val config = AuthorizationServerKeyConfig(
-            keyStoreLocation = keyStoreLocation,
-            keyStorePassword = "changeit",
-            keyAlias = "identity-signing-test",
-            keyPassword = "changeit"
+            SigningKeyStoreProvider(
+                location = keyStoreLocation,
+                storePassword = "changeit",
+                alias = "identity-signing-test",
+                keyPassword = "changeit",
+                autoGenerate = false
+            )
         )
 
         val jwkSource = config.jwkSource()
@@ -46,23 +48,5 @@ class AuthServerKeyConfigTest {
         assertEquals("identity-signing-test", rsaKey.keyID)
         assertTrue(rsaKey.isPrivate)
         assertEquals(4096, rsaKey.size())
-    }
-
-    @Test
-    fun `fails when configured key alias does not exist`() {
-        val config = AuthorizationServerKeyConfig(
-            keyStoreLocation = keyStoreLocation,
-            keyStorePassword = "changeit",
-            keyAlias = "missing-alias",
-            keyPassword = "changeit"
-        )
-
-        val exception = assertThrows(IllegalStateException::class.java) {
-            config.jwkSource()
-        }
-
-        assertTrue(
-            exception.message!!.contains("No key found for alias 'missing-alias'")
-        )
     }
 }

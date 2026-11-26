@@ -33,6 +33,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.security:spring-security-saml2-service-provider")
+	implementation("org.bouncycastle:bcpkix-jdk18on:1.72")
 	implementation("io.jsonwebtoken:jjwt-api:0.13.0")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17")
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-authorization-server")

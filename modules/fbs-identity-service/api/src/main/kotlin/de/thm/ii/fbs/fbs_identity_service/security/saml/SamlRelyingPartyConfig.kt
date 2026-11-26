@@ -1,5 +1,6 @@
 package de.thm.ii.fbs.fbs_identity_service.security.saml
 
+import de.thm.ii.fbs.fbs_identity_service.security.oidc.SigningKeyStoreProvider
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -10,10 +11,6 @@ import org.springframework.security.saml2.provider.service.registration.InMemory
 import org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistration
 import org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrationRepository
 import org.springframework.security.saml2.provider.service.registration.RelyingPartyRegistrations
-import java.io.FileInputStream
-import java.security.KeyStore
-import java.security.PrivateKey
-import java.security.cert.X509Certificate
 
 @Configuration
 @ConditionalOnProperty(prefix = "app.saml", name = ["enabled"], havingValue = "true")
@@ -42,38 +39,15 @@ class SamlRelyingPartyConfig(
     @param:Value("\${app.frontend.base-url:https://localhost}")
     private val frontendBaseUrl: String,
 
-    @param:Value("\${security.oidc.signing-key.location}")
-    private val keyStoreLocation: String,
-
-    @param:Value("\${security.oidc.signing-key.store-password}")
-    private val keyStorePassword: String,
-
-    @param:Value("\${security.oidc.signing-key.alias:identity-signing}")
-    private val keyAlias: String,
-
-    @param:Value("\${security.oidc.signing-key.key-password}")
-    private val keyPassword: String
+    private val signingKeyStoreProvider: SigningKeyStoreProvider
 ) {
     private val log = LoggerFactory.getLogger(SamlRelyingPartyConfig::class.java)
 
     @Bean
     fun relyingPartyRegistrationRepository(): RelyingPartyRegistrationRepository {
-        val keyStore = KeyStore.getInstance("PKCS12")
-        FileInputStream(keyStoreLocation).use { inputStream ->
-            keyStore.load(inputStream, keyStorePassword.toCharArray())
-        }
-
-        val privateKey = checkNotNull(keyStore.getKey(keyAlias, keyPassword.toCharArray()) as? PrivateKey) {
-            "No private key found for alias '$keyAlias' in keystore"
-        }
-
-        val certificate = checkNotNull(keyStore.getCertificate(keyAlias) as? X509Certificate) {
-            "No X509 certificate found for alias '$keyAlias' in keystore"
-        }
-
         val signingCredential = Saml2X509Credential(
-            privateKey,
-            certificate,
+            signingKeyStoreProvider.privateKey,
+            signingKeyStoreProvider.certificate,
             Saml2X509Credential.Saml2X509CredentialType.SIGNING,
             Saml2X509Credential.Saml2X509CredentialType.DECRYPTION
         )
