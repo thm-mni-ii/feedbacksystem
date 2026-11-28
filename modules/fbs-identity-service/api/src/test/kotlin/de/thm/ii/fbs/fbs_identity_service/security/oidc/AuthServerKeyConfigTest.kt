@@ -31,21 +31,14 @@ class AuthServerKeyConfigTest {
 
         val jwkSource = config.jwkSource()
 
-        val keys = jwkSource.get(
-            JWKSelector(
-                JWKMatcher.Builder()
-                    .keyID("identity-signing-test")
-                    .build()
-            ),
-            null
-        )
+        val keys = jwkSource.get(JWKSelector(JWKMatcher.Builder().build()), null)
 
         assertEquals(1, keys.size)
 
         val rsaKey = keys.single()
 
         assertTrue(rsaKey is RSAKey)
-        assertEquals("identity-signing-test", rsaKey.keyID)
+        assertEquals(rsaKey.computeThumbprint().toString(), rsaKey.keyID)
         assertTrue(rsaKey.isPrivate)
         assertEquals(4096, rsaKey.size())
     }

@@ -25,7 +25,7 @@ class AuthorizationServerKeyConfig(
 
         return RSAKey.Builder(publicKey)
             .privateKey(signingKeyStoreProvider.privateKey)
-            .keyID(signingKeyStoreProvider.alias)
+            .keyIDFromThumbprint()
             .build()
     }
 
