@@ -46,9 +46,12 @@ OIDC_SIGNING_KEY_LOCATION
 OIDC_SIGNING_KEY_STORE_PASSWORD
 OIDC_SIGNING_KEY_PASSWORD
 OIDC_SIGNING_KEY_ALIAS
+OIDC_SIGNING_KEY_AUTO_GENERATE
 ```
 
 `OIDC_SIGNING_KEY_ALIAS` defaults to `identity-signing`.
+
+`OIDC_SIGNING_KEY_AUTO_GENERATE` defaults to `false`. If it is set to `true` and no keystore exists at `OIDC_SIGNING_KEY_LOCATION`, the service generates a new RSA-4096 key with a self-signed certificate and saves it there. This is intended for local development only; in production the keystore must be provided and the service refuses to start without it.
 
 Runtime signing keystores are provided externally and are not committed to the repository. The repository only contains a separate test keystore used by automated tests.
 

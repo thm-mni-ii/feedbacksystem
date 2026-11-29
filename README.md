@@ -60,23 +60,9 @@ Change to the cloned directory
 cd feedbacksystem
 ```
 
-Create the signing key for the identity service (it is not part of the repository)
-```
-mkdir -p secrets
-keytool -genkeypair \
-  -alias identity-signing \
-  -keyalg RSA \
-  -keysize 4096 \
-  -storetype PKCS12 \
-  -keystore secrets/identity-signing-key.p12 \
-  -storepass changeit \
-  -keypass changeit \
-  -dname "CN=fbs-identity, OU=Feedbacksystem, O=THM, C=DE" \
-  -validity 3650
-```
-
-> **Note**  
-> If `docker compose up` is run before the key exists, Docker creates an empty directory at `secrets/identity-signing-key.p12` and the identity service fails to start. Remove it with `sudo rm -rf secrets` and create the key as shown above.
+> **Note**
+>
+> On the first start the identity service generates its signing key and saves it to `secrets/identity-signing-key.p12` (not part of the repository). Keep this file: deleting it logs out all the users. The file is created by the container and is owned by root, so remove it with `sudo rm secrets/identity-signing-key.p12` if you want a new key.
 
 Build all container an start them with `docker compose`
 ```

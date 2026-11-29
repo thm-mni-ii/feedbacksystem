@@ -46,7 +46,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./secrets/identity-signing-key.p12:/run/secrets/identity-signing-key.p12:ro
+      - ./secrets:/run/secrets
     environment:
       # enables the SAML relying-party registration for the local Keycloak IdP
       SPRING_PROFILES_ACTIVE: saml-local
@@ -65,6 +65,7 @@ services:
       OIDC_SIGNING_KEY_STORE_PASSWORD: changeit
       OIDC_SIGNING_KEY_ALIAS: identity-signing
       OIDC_SIGNING_KEY_PASSWORD: changeit
+      OIDC_SIGNING_KEY_AUTO_GENERATE: "true"
     networks:
       demo:
     healthcheck:
