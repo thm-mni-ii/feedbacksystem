@@ -64,7 +64,6 @@ export class NewCheckerDialogComponent implements OnInit, OnDestroy {
 
   taskProviders: TaskProvider[] = [];
   selectedTaskProvider: TaskProvider | null = null;
-  showConfigUi = false;
   safeConfigUiUrl: SafeResourceUrl | null = null;
 
   constructor(
@@ -378,18 +377,6 @@ export class NewCheckerDialogComponent implements OnInit, OnDestroy {
     } else {
       this.safeConfigUiUrl = null;
     }
-  }
-
-  toggleConfigUi(): void {
-    this.showConfigUi = !this.showConfigUi;
-  }
-
-  openConfigUiInNewTab(): void {
-    if (!this.selectedTaskProvider?.configUiUrl) return;
-    let url = this.selectedTaskProvider.configUiUrl;
-    const separator = url.includes("?") ? "&" : "?";
-    url = `${url}${separator}courseId=${this.courseId}&taskId=${this.taskId}`;
-    window.open(url, "_blank");
   }
 
   canCreateChecker(): boolean {

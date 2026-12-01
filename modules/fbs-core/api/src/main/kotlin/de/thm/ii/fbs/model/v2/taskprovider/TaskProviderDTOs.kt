@@ -69,5 +69,6 @@ data class UpdateTaskProviderRequest(
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class ParseManifestRequest(
-    val manifestUrl: String
+    @JsonProperty("manifestUrl")
+    val manifestUrl: String = ""
 )

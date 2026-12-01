@@ -315,6 +315,7 @@ export const englishTranslation = {
   "task.detail.previousUnsolvedTaskTooltip": "Previous unsolved task",
   "task.detail.previousTaskTooltip": "Previous task",
   "task.detail.submit": "Submit",
+  "result.comparison.resultUiTitle": "Result Details",
   "task.detail.detailedFeedback.hint":
     "Your last submission was not correct. Do you want to generate detailed feedback?",
   "task.detail.detailedFeedback.trigger": "Generate feedback",

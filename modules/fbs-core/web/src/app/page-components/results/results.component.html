@@ -115,7 +115,15 @@
     [displayedSubmission]="displayedSubmission"
   ></app-subtask-results>
 
-  @if (resultDataSource && displayTables) {
+  @if (activeResultProvider && safeResultUiUrl) {
+  <div class="tp-iframe-container">
+    <iframe
+      [src]="safeResultUiUrl"
+      class="tp-result-iframe"
+      title="Task Provider Result"
+    ></iframe>
+  </div>
+  } @if (resultDataSource && displayTables) {
   <div class="tables">
     <div class="toogle">
       <button

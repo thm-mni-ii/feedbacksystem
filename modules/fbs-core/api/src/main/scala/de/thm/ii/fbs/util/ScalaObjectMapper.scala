@@ -14,6 +14,7 @@ object ScalaObjectMapper {
     */
   def builder(): JsonMapper.Builder = JsonMapper.builderWithJackson2Defaults()
     .addModule(DefaultScalaModule)
+    .findAndAddModules()
     .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
     .enable(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
 
