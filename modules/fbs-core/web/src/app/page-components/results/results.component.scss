@@ -28,11 +28,11 @@
   white-space: nowrap;
 }
 
-:host ::ng-deep .mat-tab-label-container {
+:host ::ng-deep .mat-mdc-tab-label-container {
   display: block;
 }
 
-.mat-table {
+.mat-mdc-table {
   width: 100%;
 }
 
@@ -74,4 +74,19 @@
 
 .result {
   width: 80px;
+}
+
+.tp-iframe-container {
+  margin: 16px 0 20px 0;
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  overflow: hidden;
+
+  .tp-result-iframe {
+    width: 100%;
+    height: 520px;
+    border: none;
+    display: block;
+  }
 }

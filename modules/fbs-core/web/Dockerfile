@@ -1,11 +1,11 @@
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM node:18-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
 # Install dependencies first (layer cache)
 COPY package.json package-lock.json* ./
-RUN npm ci --legacy-peer-deps
+RUN npm ci --force
 
 # Copy source and build for production
 COPY . .
@@ -18,7 +18,7 @@ FROM caddy:2-alpine
 RUN rm -rf /usr/share/caddy/*
 
 # Copy Angular build output
-COPY --from=builder /app/dist/web /usr/share/caddy
+COPY --from=builder /app/dist/web/browser /usr/share/caddy
 
 # Copy custom Caddyfile (SPA routing + API proxy)
 COPY Caddyfile /etc/caddy/Caddyfile

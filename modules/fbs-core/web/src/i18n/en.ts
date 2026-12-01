@@ -1,10 +1,5 @@
 export const englishTranslation = {
   "login.login": "Login",
-  "login.loginWithCas": "Login with CAS",
-  "login.or": "Or",
-  "login.localLogin": "Local Login",
-  "login.username": "Username",
-  "login.password": "Password",
   "login.discoverMore": "Discover more!",
   "role.docent": "Lecturer",
   "role.tutor": "Tutor",
@@ -168,7 +163,7 @@ export const englishTranslation = {
   "dialog.confirm.label.confirm": "Yes",
   "dialog.user.guest.create.heading": "Create new user",
   "dialog.user.guest.create.note":
-    "Note: All users of the Central Authentication Service (CAS) can log into the system. A local user is a regular user but is limited to logging in locally. This user type is intended exclusively for external persons.",
+    "Note: A local user is a regular user but is limited to logging in locally. This user type is intended exclusively for external persons.",
   "dialog.user.guest.create.firstname-label": "First name",
   "dialog.user.guest.create.firstname-error": "This field is required!",
   "dialog.user.guest.create.lastname-label": "Last name",
@@ -257,6 +252,7 @@ export const englishTranslation = {
   "dialog.task.new.label-description": "Description",
   "dialog.task.new.label-deadline": "Deadline",
   "dialog.task.new.placeholder-deadline": "Deadline",
+  "dialog.task.new.label-deadline-time": "Time",
   "dialog.task.new.toggle-no-deadline": "No deadline",
   "dialog.task.new.label-mediatype": "Media type",
   "dialog.task.new.option-text": "Text",
@@ -319,6 +315,7 @@ export const englishTranslation = {
   "task.detail.previousUnsolvedTaskTooltip": "Previous unsolved task",
   "task.detail.previousTaskTooltip": "Previous task",
   "task.detail.submit": "Submit",
+  "result.comparison.resultUiTitle": "Result Details",
   "task.detail.detailedFeedback.hint":
     "Your last submission was not correct. Do you want to generate detailed feedback?",
   "task.detail.detailedFeedback.trigger": "Generate feedback",

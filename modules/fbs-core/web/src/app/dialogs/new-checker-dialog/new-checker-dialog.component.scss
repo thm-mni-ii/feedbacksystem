@@ -1,4 +1,4 @@
-.mat-form-field {
+.mat-mdc-form-field {
   width: 47%;
   //display: flex;
   //flex-direction: column;
@@ -69,13 +69,6 @@ button {
     color: rgba(0, 0, 0, 0.7);
   }
 
-  .tp-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-  }
-
   .tp-iframe-container {
     margin-top: 14px;
     width: 100%;
@@ -85,7 +78,7 @@ button {
 
     .tp-config-iframe {
       width: 100%;
-      height: 400px;
+      height: 480px;
       border: none;
       display: block;
     }

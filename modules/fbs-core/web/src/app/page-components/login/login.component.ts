@@ -1,7 +1,12 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import {
+  Component,
+  Inject,
+  OnInit,
+  DOCUMENT,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { Router } from "@angular/router";
-import { DOCUMENT } from "@angular/common";
-import { MatSnackBar } from "@angular/material/snack-bar";
+
 import { AuthService } from "../../service/auth.service";
 import { CookieService } from "ngx-cookie-service";
 import { GoToService } from "../../service/goto.service";
@@ -14,16 +19,14 @@ import { EmbeddingService } from "../../service/embedding.service";
   selector: "app-login",
   templateUrl: "./login.component.html",
   styleUrls: ["./login.component.scss"],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LoginComponent implements OnInit {
-  username: string;
-  password: string;
-
   constructor(
     private router: Router,
     private auth: AuthService,
     @Inject(DOCUMENT) private document: Document,
-    private snackbar: MatSnackBar,
     private cookieService: CookieService,
     private goToService: GoToService,
     private embeddingService: EmbeddingService
@@ -65,24 +68,6 @@ export class LoginComponent implements OnInit {
   }
 
   /**
-   * Login user locally into the system
-   */
-  localLogin() {
-    this.auth.unifiedLogin(this.username, this.password).subscribe(
-      () => {
-        this.navigateAfterAuthentication();
-      },
-      () => {
-        this.snackbar.open(
-          "Prüfen Sie Ihren Benutzernamen und Ihr Passwort.",
-          "OK",
-          { duration: 3000 }
-        );
-      }
-    );
-  }
-
-  /**
    * Open Github Repository in new Tab
    */
   openGithub() {
@@ -91,13 +76,6 @@ export class LoginComponent implements OnInit {
       "_blank",
       "noopener,noreferrer"
     );
-  }
-
-  /**
-   * Redirect to OIDC login
-   */
-  casLogin() {
-    this.auth.login();
   }
 
   /**

@@ -1,10 +1,5 @@
 export const germanTranslation = {
   "login.login": "Anmelden",
-  "login.loginWithCas": "Mit CAS Anmelden",
-  "login.or": "Or",
-  "login.localLogin": "Lokale Anmeldung",
-  "login.username": "Nutzername",
-  "login.password": "Passwort",
   "login.discoverMore": "Entdecke mehr!",
   "role.docent": "Dozent/in",
   "role.tutor": "Tutor/in",
@@ -178,7 +173,7 @@ export const germanTranslation = {
   "dialog.confirm.label.confirm": "Ja",
   "dialog.user.guest.create.heading": "Neuen Benutzer erstellen",
   "dialog.user.guest.create.note":
-    "Hinweis: Alle Benutzer des Central Authentication Service (CAS) können sich in das System einloggen. Ein lokaler Benutzer ist ein normaler Benutzer, ist jedoch darauf beschränkt, sich lokal anzumelden. Dieser Benutzertyp ist ausschließlich für externe Personen gedacht.",
+    "Hinweis: Ein lokaler Benutzer ist ein normaler Benutzer, ist jedoch darauf beschränkt, sich lokal anzumelden. Dieser Benutzertyp ist ausschließlich für externe Personen gedacht.",
   "dialog.user.guest.create.firstname-label": "Vorname",
   "dialog.user.guest.create.firstname-error": "Das Feld ist erforderlich!",
   "dialog.user.guest.create.lastname-label": "Nachname",
@@ -271,6 +266,7 @@ export const germanTranslation = {
   "dialog.task.new.label-description": "Beschreibung",
   "dialog.task.new.label-deadline": "Deadline",
   "dialog.task.new.placeholder-deadline": "Deadline",
+  "dialog.task.new.label-deadline-time": "Uhrzeit",
   "dialog.task.new.toggle-no-deadline": "Ohne Deadline",
   "dialog.task.new.label-mediatype": "Medientyp",
   "dialog.task.new.option-text": "Text",
@@ -333,6 +329,7 @@ export const germanTranslation = {
   "task.detail.previousUnsolvedTaskTooltip": "Vorherige ungelöste Aufgabe",
   "task.detail.previousTaskTooltip": "Vorherige Aufgabe",
   "task.detail.submit": "Abgeben",
+  "result.comparison.resultUiTitle": "Ergebnis-Details",
   "task.detail.detailedFeedback.hint":
     "Deine letzte Abgabe war nicht korrekt. Möchtest du ausführliches Feedback generieren?",
   "task.detail.detailedFeedback.trigger": "Feedback generieren",

@@ -1,24 +1,43 @@
-import { Component, Input, OnInit } from "@angular/core";
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from "@angular/core";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { Submission } from "../../model/Submission";
 import { MatTableDataSource } from "@angular/material/table";
 import { CheckResult } from "../../model/CheckResult";
 import { SubmissionService } from "src/app/service/submission.service";
 import { Clipboard } from "@angular/cdk/clipboard";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { TaskProviderService } from "src/app/service/task-provider.service";
+import { TaskProvider } from "src/app/model/TaskProvider";
+import { AuthService } from "src/app/service/auth.service";
 
 @Component({
   selector: "app-results",
   templateUrl: "./results.component.html",
   styleUrls: ["./results.component.scss"],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
-export class ResultsComponent implements OnInit {
+export class ResultsComponent implements OnInit, OnDestroy {
   constructor(
     private submissionService: SubmissionService,
     private clipboard: Clipboard,
-    private snackbar: MatSnackBar
+    private snackbar: MatSnackBar,
+    private taskProviderService: TaskProviderService,
+    private sanitizer: DomSanitizer,
+    private authService: AuthService
   ) {}
 
   columns = ["checkerType", "query", "resultText", "exitCode"];
+  taskProviders: TaskProvider[] = [];
+  activeResultProvider: TaskProvider | null = null;
+  activeCheckResult: CheckResult | null = null;
+  safeResultUiUrl: SafeResourceUrl | null = null;
 
   ngOnInit(): void {
     const { uid, cid, tid } = this.context;
@@ -27,6 +46,22 @@ export class ResultsComponent implements OnInit {
       .subscribe((AllSubmissions) => {
         this.allSubmissions = AllSubmissions;
       });
+
+    window.addEventListener("message", this.handlePostMessage);
+
+    this.taskProviderService.getAllActiveTaskProviders().subscribe(
+      (providers) => {
+        this.taskProviders = providers || [];
+        if (this.displayedSubmission) {
+          this.updateResultUi(this.displayedSubmission);
+        }
+      },
+      (err) => console.error("Could not load task providers for results", err)
+    );
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener("message", this.handlePostMessage);
   }
 
   dataSource = new MatTableDataSource<CheckResult>();
@@ -101,6 +136,7 @@ export class ResultsComponent implements OnInit {
     this.expectedDataSource = [];
     this.expectedColumns = [];
     this.mathResult = null;
+    this.updateResultUi(submission);
 
     submission.results.forEach((res) => {
       const extInfo: any = res.extInfo;
@@ -147,4 +183,124 @@ export class ResultsComponent implements OnInit {
       duration: 3000,
     });
   }
+
+  private updateResultUi(submission: Submission): void {
+    this.activeResultProvider = null;
+    this.activeCheckResult = null;
+    this.safeResultUiUrl = null;
+
+    if (!submission?.results?.length || !this.taskProviders?.length) {
+      return;
+    }
+
+    for (const res of submission.results) {
+      const tp = this.taskProviders.find(
+        (p) => p.id === res.checkerType && !!p.resultUiUrl
+      );
+      if (tp) {
+        this.activeResultProvider = tp;
+        this.activeCheckResult = res;
+        let url = tp.resultUiUrl;
+        const separator = url.includes("?") ? "&" : "?";
+        const cid = this.context?.cid ?? "";
+        const tid = this.context?.tid ?? "";
+        url = `${url}${separator}courseId=${cid}&taskId=${tid}&submissionId=${submission.id}`;
+        this.safeResultUiUrl =
+          this.sanitizer.bypassSecurityTrustResourceUrl(url);
+        break;
+      }
+    }
+  }
+
+  handlePostMessage = (event: MessageEvent): void => {
+    if (!event.data) return;
+    if (!this.activeResultProvider?.resultUiUrl) return;
+
+    let expectedOrigin: string;
+    try {
+      expectedOrigin = new URL(
+        this.activeResultProvider.resultUiUrl,
+        window.location.href
+      ).origin;
+    } catch {
+      return;
+    }
+
+    const iframe =
+      document.querySelector<HTMLIFrameElement>(".tp-result-iframe");
+    if (!iframe?.contentWindow || event.source !== iframe.contentWindow) {
+      return;
+    }
+
+    if (event.origin !== expectedOrigin) {
+      return;
+    }
+
+    const data = event.data;
+    const targetWindow = event.source as WindowProxy | null;
+
+    if (data.type === "FBS_INIT_HANDSHAKE") {
+      if (targetWindow) {
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_HANDSHAKE_ACK",
+            theme: "light",
+            locale: "de",
+            hostOrigin: window.location.origin,
+            providerId: this.activeResultProvider?.id || data.providerId,
+          },
+          expectedOrigin
+        );
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_AUTH_TOKEN_RESPONSE",
+            accessToken: this.authService.getAccessToken(),
+            tokenType: "Bearer",
+            expiresIn: 3600,
+          },
+          expectedOrigin
+        );
+        if (this.activeCheckResult) {
+          targetWindow.postMessage(
+            {
+              source: "FBS_HOST",
+              type: "FBS_RESULT_DATA",
+              payload: {
+                submissionId: this.displayedSubmission?.id,
+                checkerType: this.activeCheckResult.checkerType,
+                exitCode: this.activeCheckResult.exitCode,
+                resultText: this.activeCheckResult.resultText,
+                extInfo: this.activeCheckResult.extInfo,
+              },
+              submissionId: this.displayedSubmission?.id,
+              checkerType: this.activeCheckResult.checkerType,
+              exitCode: this.activeCheckResult.exitCode,
+              resultText: this.activeCheckResult.resultText,
+              extInfo: this.activeCheckResult.extInfo,
+            },
+            expectedOrigin
+          );
+        }
+      }
+      return;
+    }
+
+    if (data.type === "FBS_REQUEST_AUTH_TOKEN") {
+      if (targetWindow) {
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_AUTH_TOKEN_RESPONSE",
+            accessToken: this.authService.getAccessToken(),
+            tokenType: "Bearer",
+            expiresIn: 3600,
+          },
+          expectedOrigin
+        );
+      }
+      return;
+    }
+  };
 }

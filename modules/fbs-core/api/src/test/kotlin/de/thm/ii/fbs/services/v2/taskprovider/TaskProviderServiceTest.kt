@@ -1,10 +1,11 @@
 package de.thm.ii.fbs.services.v2.taskprovider
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import de.thm.ii.fbs.model.v2.taskprovider.CreateTaskProviderRequest
+import de.thm.ii.fbs.model.v2.taskprovider.ParseManifestRequest
 import de.thm.ii.fbs.model.v2.taskprovider.TaskProviderEntity
 import de.thm.ii.fbs.model.v2.taskprovider.UpdateTaskProviderRequest
 import de.thm.ii.fbs.services.v2.persistence.TaskProviderRepository
+import de.thm.ii.fbs.util.ScalaObjectMapper
 import de.thm.ii.fbs.utils.v2.exceptions.NotFoundException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -12,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.Optional
 
 class TaskProviderServiceTest {
@@ -133,5 +135,31 @@ class TaskProviderServiceTest {
         val req = objectMapper.readValue(json, UpdateTaskProviderRequest::class.java)
         assertEquals("Updated SQL Checker", req.displayName)
         assertEquals("sql-checker", req.id)
+    }
+
+    @Test
+    fun testParseManifestRequestDeserialization() {
+        val mapper = ScalaObjectMapper.apply()
+        val json = """{"manifestUrl":"http://172.21.0.4:8000/manifest"}"""
+        val req = mapper.readValue(json, ParseManifestRequest::class.java)
+        assertEquals("http://172.21.0.4:8000/manifest", req.manifestUrl)
+    }
+
+    @Test
+    fun testCreateTaskProviderRequestDeserialization() {
+        val mapper = ScalaObjectMapper.apply()
+        val json = """
+            {
+                "id": "sql-checker",
+                "displayName": "SQL Checker",
+                "icon": "terminal",
+                "version": "1.0.0",
+                "evaluationEndpointUrl": "http://sql-checker:5000/evaluate",
+                "healthEndpointUrl": "http://sql-checker:5000/health"
+            }
+        """.trimIndent()
+        val req = mapper.readValue(json, CreateTaskProviderRequest::class.java)
+        assertEquals("sql-checker", req.id)
+        assertEquals("SQL Checker", req.displayName)
     }
 }
