@@ -79,8 +79,7 @@
           <mat-icon aria-hidden="true">question_answer</mat-icon>
           <p>{{ "sidebar.label.feedbackApp" | i18nextEager }}</p>
         </a>
-        }
-        @if ( isIntegrationEnabled('eat') && (showAnalytics || isAdmin ||
+        } @if ( isIntegrationEnabled('eat') && (showAnalytics || isAdmin ||
         isModerator) ) {
         <a mat-list-item routerLink="/analytics" routerLinkActive="selected">
           <mat-icon aria-hidden="true">bar_chart</mat-icon>
