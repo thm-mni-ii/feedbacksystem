@@ -329,6 +329,7 @@ export const germanTranslation = {
   "task.detail.previousUnsolvedTaskTooltip": "Vorherige ungelöste Aufgabe",
   "task.detail.previousTaskTooltip": "Vorherige Aufgabe",
   "task.detail.submit": "Abgeben",
+  "result.comparison.resultUiTitle": "Ergebnis-Details",
   "task.detail.detailedFeedback.hint":
     "Deine letzte Abgabe war nicht korrekt. Möchtest du ausführliches Feedback generieren?",
   "task.detail.detailedFeedback.trigger": "Feedback generieren",

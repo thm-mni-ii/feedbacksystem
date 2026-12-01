@@ -103,6 +103,15 @@
     </div>
     <mat-card-content>
       <div class="user-input">
+        @if (solveTaskProvider?.solveUiUrl && safeSolveUiUrl) {
+        <div class="tp-iframe-container">
+          <iframe
+            [src]="safeSolveUiUrl"
+            class="tp-solve-iframe"
+            title="Task Provider Solution"
+          ></iframe>
+        </div>
+        } @else {
         @if (submissionTypeOfTask() === 'file') {
         <app-submission-file
           (update)="updateSubmissionContent($event)"
@@ -131,6 +140,7 @@
           [content]="latestResult?.extInfo || {}"
           [lastSubmission]="lastSubmission"
         ></app-submission-spreadsheet>
+        }
         }
       </div>
       <mat-card-actions>

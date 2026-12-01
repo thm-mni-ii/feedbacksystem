@@ -71,29 +71,7 @@
       <p class="tp-desc">
         {{ selectedTaskProvider.description }}
       </p>
-      } @if (selectedTaskProvider.configUiUrl) {
-      <div class="tp-actions">
-        <button
-          type="button"
-          mat-stroked-button
-          color="primary"
-          (click)="openConfigUiInNewTab()"
-        >
-          <mat-icon>open_in_new</mat-icon>&nbsp;{{
-            "dialog.checker.new.open-config-ui" | i18nextEager
-          }}
-        </button>
-        <button type="button" mat-stroked-button (click)="toggleConfigUi()">
-          <mat-icon>{{ showConfigUi ? "visibility_off" : "web" }}</mat-icon
-          >&nbsp;{{
-            (showConfigUi
-              ? "dialog.checker.new.hide-embedded-config-ui"
-              : "dialog.checker.new.show-embedded-config-ui"
-            ) | i18nextEager
-          }}
-        </button>
-      </div>
-      } @if (showConfigUi && safeConfigUiUrl) {
+      } @if (safeConfigUiUrl) {
       <div class="tp-iframe-container">
         <iframe
           [src]="safeConfigUiUrl"

@@ -1,8 +1,13 @@
-import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { DomSanitizer } from "@angular/platform-browser";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { TitlebarService } from "../../service/titlebar.service";
 import { UserService } from "../../service/user.service";
 import { TaskNewDialogComponent } from "../../dialogs/task-new-dialog/task-new-dialog.component";
@@ -23,6 +28,8 @@ import {
   StagedFeedbackConfig,
   StagedFeedbackConfigService,
 } from "src/app/service/staged-feedback-config.service";
+import { TaskProviderService } from "src/app/service/task-provider.service";
+import { TaskProvider } from "src/app/model/TaskProvider";
 
 /**
  * Shows a task in detail
@@ -34,7 +41,7 @@ import {
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class TaskDetailComponent implements OnInit {
+export class TaskDetailComponent implements OnInit, OnDestroy {
   allTasks: Task[];
   currentTaskIndex: number;
   courseId: number;
@@ -57,6 +64,10 @@ export class TaskDetailComponent implements OnInit {
     enabled: false,
     initialOrdLimit: 1,
   };
+  taskProviders: TaskProvider[] = [];
+  solveTaskProvider: TaskProvider | null = null;
+  safeSolveUiUrl: SafeResourceUrl | null = null;
+  solveSubmissionPending = false;
 
   get latestResult() {
     if (this.submissions?.length > 0) {
@@ -78,7 +89,8 @@ export class TaskDetailComponent implements OnInit {
     private submissionService: SubmissionService,
     private authService: AuthService,
     private checkerService: CheckerService,
-    private stagedFeedbackConfigService: StagedFeedbackConfigService
+    private stagedFeedbackConfigService: StagedFeedbackConfigService,
+    private taskProviderService: TaskProviderService
   ) {
     // Check if task reached deadline TODO: this needs work
     // setInterval(() => {
@@ -219,6 +231,7 @@ export class TaskDetailComponent implements OnInit {
       (checkerConfigs) => {
         this.checkerConfigs = checkerConfigs.sort((a, b) => a.ord - b.ord);
         this.isCheckerEmpty = checkerConfigs.length === 0;
+        this.updateSolveTaskProvider();
         this.loadStagedFeedbackConfig().subscribe((stagedFeedbackConfig) => {
           const orders = this.checkerConfigs.map((c) => c.ord);
           if (!stagedFeedbackConfig.enabled) {
@@ -243,7 +256,109 @@ export class TaskDetailComponent implements OnInit {
       .pipe(tap((config) => (this.stagedFeedbackConfig = config)));
   }
 
+  private updateSolveTaskProvider(): void {
+    if (!this.checkerConfigs?.length || !this.taskProviders?.length) {
+      this.solveTaskProvider = null;
+      this.safeSolveUiUrl = null;
+      return;
+    }
+    const matched = this.taskProviders.find((p) =>
+      this.checkerConfigs.some((c) => c.checkerType === p.id && !!p.solveUiUrl)
+    );
+    this.solveTaskProvider = matched || null;
+    if (this.solveTaskProvider?.solveUiUrl && this.task?.id) {
+      let url = this.solveTaskProvider.solveUiUrl;
+      const separator = url.includes("?") ? "&" : "?";
+      url = `${url}${separator}courseId=${this.courseId}&taskId=${this.task.id}`;
+      this.safeSolveUiUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    } else {
+      this.safeSolveUiUrl = null;
+    }
+  }
+
+  handlePostMessage = (event: MessageEvent): void => {
+    if (!event.data) return;
+    const data = event.data;
+    const targetWindow = event.source as WindowProxy | null;
+
+    if (data.type === "FBS_INIT_HANDSHAKE") {
+      if (targetWindow) {
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_HANDSHAKE_ACK",
+            theme: "light",
+            locale: "de",
+            hostOrigin: window.location.origin,
+            providerId: this.solveTaskProvider?.id || data.providerId,
+          },
+          "*"
+        );
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_AUTH_TOKEN_RESPONSE",
+            accessToken: this.authService.getAccessToken(),
+            tokenType: "Bearer",
+            expiresIn: 3600,
+          },
+          "*"
+        );
+      }
+      return;
+    }
+
+    if (data.type === "FBS_REQUEST_AUTH_TOKEN") {
+      if (targetWindow) {
+        targetWindow.postMessage(
+          {
+            source: "FBS_HOST",
+            type: "FBS_AUTH_TOKEN_RESPONSE",
+            accessToken: this.authService.getAccessToken(),
+            tokenType: "Bearer",
+            expiresIn: 3600,
+          },
+          "*"
+        );
+      }
+      return;
+    }
+
+    if (data.type === "FBS_SUBMISSION_PAYLOAD_RESPONSE") {
+      const payload = data.payload || data;
+      if (payload.fileBlob || payload.file) {
+        const blob = payload.fileBlob || payload.file;
+        const fileName =
+          payload.fileName ||
+          (payload.mediaType === "application/pdf"
+            ? "solution.pdf"
+            : "solution.bin");
+        const file = new File([blob], fileName, {
+          type: payload.mediaType || blob.type || "application/octet-stream",
+        });
+        this.submissionData = file;
+      } else if (payload.content !== undefined) {
+        this.submissionData = payload.content;
+      }
+      this.solveSubmissionPending = false;
+      this.executeSubmission();
+    }
+  };
+
+  ngOnDestroy(): void {
+    window.removeEventListener("message", this.handlePostMessage);
+  }
+
   ngOnInit() {
+    window.addEventListener("message", this.handlePostMessage);
+    this.taskProviderService.getAllActiveTaskProviders().subscribe(
+      (providers) => {
+        this.taskProviders = providers || [];
+        this.updateSolveTaskProvider();
+      },
+      (err) =>
+        console.error("Could not load task providers for task detail", err)
+    );
     this.route.params
       .pipe(
         mergeMap((params) => {
@@ -351,6 +466,9 @@ export class TaskDetailComponent implements OnInit {
   }
 
   isSubmissionEmpty(): boolean {
+    if (this.solveTaskProvider?.solveUiUrl) {
+      return false;
+    }
     const input = this.submissionData;
     if (!input) {
       return true;
@@ -365,12 +483,45 @@ export class TaskDetailComponent implements OnInit {
     } else if (typeof input === "string") {
       return (<string>input).trim().length === 0;
     }
+    return false;
   }
 
   /**
    * Submission of user solution
    */
   submission() {
+    if (this.solveTaskProvider?.solveUiUrl) {
+      const iframes =
+        document.querySelectorAll<HTMLIFrameElement>(".tp-solve-iframe");
+      let sent = false;
+      iframes.forEach((iframe) => {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage(
+            {
+              source: "FBS_HOST",
+              type: "FBS_REQUEST_SUBMISSION_PAYLOAD",
+              payload: {
+                courseId: this.courseId,
+                taskId: this.task?.id,
+              },
+            },
+            "*"
+          );
+          sent = true;
+        }
+      });
+      if (sent) {
+        this.solveSubmissionPending = true;
+        setTimeout(() => {
+          if (this.solveSubmissionPending) {
+            this.solveSubmissionPending = false;
+            this.executeSubmission();
+          }
+        }, 3000);
+        return;
+      }
+    }
+
     if (this.isSubmissionEmpty()) {
       this.snackbar.open(
         "Sie haben keine Lösung für die Aufgabe " +
@@ -380,6 +531,10 @@ export class TaskDetailComponent implements OnInit {
       );
       return;
     }
+    this.executeSubmission();
+  }
+
+  private executeSubmission(): void {
     this.detailedFeedbackPending = false;
     this.expectedResultCountAfterRequest = null;
     const initialCheckerOrders =
