@@ -111,8 +111,7 @@
             title="Task Provider Solution"
           ></iframe>
         </div>
-        } @else {
-        @if (submissionTypeOfTask() === 'file') {
+        } @else { @if (submissionTypeOfTask() === 'file') {
         <app-submission-file
           (update)="updateSubmissionContent($event)"
         ></app-submission-file>
@@ -140,8 +139,7 @@
           [content]="latestResult?.extInfo || {}"
           [lastSubmission]="lastSubmission"
         ></app-submission-spreadsheet>
-        }
-        }
+        } }
       </div>
       <mat-card-actions>
         <div class="center">

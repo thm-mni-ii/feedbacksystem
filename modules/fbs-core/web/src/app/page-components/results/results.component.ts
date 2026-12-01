@@ -214,6 +214,28 @@ export class ResultsComponent implements OnInit, OnDestroy {
 
   handlePostMessage = (event: MessageEvent): void => {
     if (!event.data) return;
+    if (!this.activeResultProvider?.resultUiUrl) return;
+
+    let expectedOrigin: string;
+    try {
+      expectedOrigin = new URL(
+        this.activeResultProvider.resultUiUrl,
+        window.location.href
+      ).origin;
+    } catch {
+      return;
+    }
+
+    const iframe =
+      document.querySelector<HTMLIFrameElement>(".tp-result-iframe");
+    if (!iframe?.contentWindow || event.source !== iframe.contentWindow) {
+      return;
+    }
+
+    if (event.origin !== expectedOrigin) {
+      return;
+    }
+
     const data = event.data;
     const targetWindow = event.source as WindowProxy | null;
 
@@ -228,7 +250,7 @@ export class ResultsComponent implements OnInit, OnDestroy {
             hostOrigin: window.location.origin,
             providerId: this.activeResultProvider?.id || data.providerId,
           },
-          "*"
+          expectedOrigin
         );
         targetWindow.postMessage(
           {
@@ -238,7 +260,7 @@ export class ResultsComponent implements OnInit, OnDestroy {
             tokenType: "Bearer",
             expiresIn: 3600,
           },
-          "*"
+          expectedOrigin
         );
         if (this.activeCheckResult) {
           targetWindow.postMessage(
@@ -258,7 +280,7 @@ export class ResultsComponent implements OnInit, OnDestroy {
               resultText: this.activeCheckResult.resultText,
               extInfo: this.activeCheckResult.extInfo,
             },
-            "*"
+            expectedOrigin
           );
         }
       }
@@ -275,7 +297,7 @@ export class ResultsComponent implements OnInit, OnDestroy {
             tokenType: "Bearer",
             expiresIn: 3600,
           },
-          "*"
+          expectedOrigin
         );
       }
       return;

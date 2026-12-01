@@ -278,6 +278,28 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
 
   handlePostMessage = (event: MessageEvent): void => {
     if (!event.data) return;
+    if (!this.solveTaskProvider?.solveUiUrl) return;
+
+    let expectedOrigin: string;
+    try {
+      expectedOrigin = new URL(
+        this.solveTaskProvider.solveUiUrl,
+        window.location.href
+      ).origin;
+    } catch {
+      return;
+    }
+
+    const iframe =
+      document.querySelector<HTMLIFrameElement>(".tp-solve-iframe");
+    if (!iframe?.contentWindow || event.source !== iframe.contentWindow) {
+      return;
+    }
+
+    if (event.origin !== expectedOrigin) {
+      return;
+    }
+
     const data = event.data;
     const targetWindow = event.source as WindowProxy | null;
 
@@ -292,7 +314,7 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
             hostOrigin: window.location.origin,
             providerId: this.solveTaskProvider?.id || data.providerId,
           },
-          "*"
+          expectedOrigin
         );
         targetWindow.postMessage(
           {
@@ -302,7 +324,7 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
             tokenType: "Bearer",
             expiresIn: 3600,
           },
-          "*"
+          expectedOrigin
         );
       }
       return;
@@ -318,13 +340,16 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
             tokenType: "Bearer",
             expiresIn: 3600,
           },
-          "*"
+          expectedOrigin
         );
       }
       return;
     }
 
     if (data.type === "FBS_SUBMISSION_PAYLOAD_RESPONSE") {
+      if (!this.solveSubmissionPending) {
+        return;
+      }
       const payload = data.payload || data;
       if (payload.fileBlob || payload.file) {
         const blob = payload.fileBlob || payload.file;
@@ -491,6 +516,16 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
    */
   submission() {
     if (this.solveTaskProvider?.solveUiUrl) {
+      let expectedOrigin: string;
+      try {
+        expectedOrigin = new URL(
+          this.solveTaskProvider.solveUiUrl,
+          window.location.href
+        ).origin;
+      } catch {
+        return;
+      }
+
       const iframes =
         document.querySelectorAll<HTMLIFrameElement>(".tp-solve-iframe");
       let sent = false;
@@ -505,7 +540,7 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
                 taskId: this.task?.id,
               },
             },
-            "*"
+            expectedOrigin
           );
           sent = true;
         }
@@ -515,7 +550,11 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
         setTimeout(() => {
           if (this.solveSubmissionPending) {
             this.solveSubmissionPending = false;
-            this.executeSubmission();
+            this.snackbar.open(
+              "Keine Lösung vom Task-Provider empfangen.",
+              "OK",
+              { duration: 3000 }
+            );
           }
         }, 3000);
         return;
