@@ -80,14 +80,6 @@
           <p>{{ "sidebar.label.feedbackApp" | i18nextEager }}</p>
         </a>
         }
-        <a
-          mat-list-item
-          routerLink="/sqlplayground"
-          routerLinkActive="selected"
-        >
-          <mat-icon aria-hidden="true">extension</mat-icon>
-          <p>{{ "sidebar.label.sqlPlayground" | i18nextEager }}</p>
-        </a>
         @if ( isIntegrationEnabled('eat') && (showAnalytics || isAdmin ||
         isModerator) ) {
         <a mat-list-item routerLink="/analytics" routerLinkActive="selected">
