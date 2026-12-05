@@ -116,7 +116,7 @@ services:
     #ports:
     #  - "127.0.0.1:8080:8080"
     volumes:
-      - ./secrets/identity-signing-key.p12:/run/secrets/identity-signing-key.p12:ro
+      - ./secrets:/run/secrets
     environment:
       - MYSQL_URI=jdbc:mysql://mysql1:3306
       - MYSQL_USER=root
@@ -129,6 +129,7 @@ services:
       - OIDC_SIGNING_KEY_STORE_PASSWORD=changeit
       - OIDC_SIGNING_KEY_ALIAS=identity-signing
       - OIDC_SIGNING_KEY_PASSWORD=changeit
+      - OIDC_SIGNING_KEY_AUTO_GENERATE=true
     networks:
       fbs:
     healthcheck:

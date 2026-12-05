@@ -1,5 +1,6 @@
 package de.thm.ii.fbs.fbs_identity_service.security.saml
 
+import de.thm.ii.fbs.fbs_identity_service.security.oidc.SigningKeyStoreProvider
 import org.junit.jupiter.api.Test
 import org.springframework.security.saml2.core.Saml2X509Credential
 import java.io.File
@@ -9,10 +10,13 @@ import kotlin.test.assertTrue
 
 class SamlRelyingPartyConfigTest {
 
-    private val keyStorePath = File("src/test/resources/identity-signing-test.p12").absolutePath
-    private val keyStorePassword = "changeit"
-    private val keyAlias = "identity-signing-test"
-    private val keyPassword = "changeit"
+    private val signingKeyStoreProvider = SigningKeyStoreProvider(
+        location = File("src/test/resources/identity-signing-test.p12").absolutePath,
+        storePassword = "changeit",
+        alias = "identity-signing-test",
+        keyPassword = "changeit",
+        autoGenerate = false
+    )
 
     @Test
     fun `acs url is derived from frontend-base-url when sp-acs-url is not set`() {
@@ -25,10 +29,7 @@ class SamlRelyingPartyConfigTest {
             spAcsUrl = "",
             signRequest = false,
             frontendBaseUrl = "https://feedback.thm.de/",
-            keyStoreLocation = keyStorePath,
-            keyStorePassword = keyStorePassword,
-            keyAlias = keyAlias,
-            keyPassword = keyPassword
+            signingKeyStoreProvider = signingKeyStoreProvider
         )
 
         val repository = config.relyingPartyRegistrationRepository()
@@ -51,10 +52,7 @@ class SamlRelyingPartyConfigTest {
             spAcsUrl = "https://feedback.thm.de/custom/sso/callback",
             signRequest = true,
             frontendBaseUrl = "https://feedback.thm.de",
-            keyStoreLocation = keyStorePath,
-            keyStorePassword = keyStorePassword,
-            keyAlias = keyAlias,
-            keyPassword = keyPassword
+            signingKeyStoreProvider = signingKeyStoreProvider
         )
 
         val repository = config.relyingPartyRegistrationRepository()
@@ -77,10 +75,7 @@ class SamlRelyingPartyConfigTest {
             spAcsUrl = "",
             signRequest = false,
             frontendBaseUrl = "",
-            keyStoreLocation = keyStorePath,
-            keyStorePassword = keyStorePassword,
-            keyAlias = keyAlias,
-            keyPassword = keyPassword
+            signingKeyStoreProvider = signingKeyStoreProvider
         )
 
         val repository = config.relyingPartyRegistrationRepository()
