@@ -42,7 +42,7 @@
     "chart.js": "^4.5.1",
     "dompurify": "^3.2.5",
     "file-saver": "^2.0.5",
-    "i18next": "^25.10.10",
+    "i18next": "^26.3.4",
     "i18next-browser-languagedetector": "^7.1.0",
     "katex": "^0.16.11",
     "mammoth": "^1.9.0",
