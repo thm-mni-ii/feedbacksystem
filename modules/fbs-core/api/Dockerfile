@@ -5,7 +5,7 @@ WORKDIR /build
 
 RUN chmod +x ./gradlew && ./gradlew :fbs-core.api:installDist --no-daemon
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 
 RUN apt-get update && apt-get install -y curl
 
