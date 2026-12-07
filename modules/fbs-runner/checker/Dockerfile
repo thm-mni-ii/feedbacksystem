@@ -5,7 +5,7 @@ WORKDIR /build
 
 RUN chmod +x ./gradlew && ./gradlew :fbs-runner.checker:installDist --no-daemon
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 # Install Docker
 RUN apk add --no-cache docker curl postgresql16-client
