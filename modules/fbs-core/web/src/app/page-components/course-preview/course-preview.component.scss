@@ -18,6 +18,17 @@
   color: #cccccc;
 }
 
+.card .visibility-slot {
+  width: 24px;
+  flex-shrink: 0;
+  margin-left: 16px;
+  display: flex;
+}
+
+.card .progress {
+  margin-left: auto;
+}
+
 .passed {
   font-weight: bold;
   color: rgba(100,223,89,255);
