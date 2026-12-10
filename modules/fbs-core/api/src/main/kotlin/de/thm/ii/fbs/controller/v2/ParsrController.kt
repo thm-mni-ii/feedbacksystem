@@ -46,8 +46,4 @@ class ParsrController(
         val document = parsrService.getParsedDocument(jobId)
         return ResponseEntity.ok(document)
     }
-
-    @GetMapping("/test")
-    @ResponseBody
-    fun test(): String = "Hello World"
 }
