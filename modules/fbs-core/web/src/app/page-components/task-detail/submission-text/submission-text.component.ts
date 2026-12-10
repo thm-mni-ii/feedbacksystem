@@ -74,12 +74,6 @@ export class SubmissionTextComponent implements OnInit, AfterViewInit {
     } else if (this.mode === "wysiwyg" || this.mode === "plain") {
       this.isCodeFile = false;
     }
-
-    this.parsrService.testConnection().subscribe({
-      error: (err) => {
-        console.error("Backend nicht erreichbar:", err.message);
-      },
-    });
   }
 
   ngAfterViewInit() {

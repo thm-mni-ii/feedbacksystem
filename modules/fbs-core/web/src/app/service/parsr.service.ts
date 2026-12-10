@@ -59,17 +59,4 @@ export class ParsrService {
       map((response) => response as string)
     );
   }
-
-  testConnection(): Observable<string> {
-    return this.http.get("/api/v2/parsr/test", { responseType: "text" }).pipe(
-      map((response) => {
-        console.log("Testverbindung erfolgreich:", response);
-        return response;
-      }),
-      catchError((error) => {
-        console.error("Fehler bei der Testverbindung:", error);
-        return throwError(() => new Error("Backend nicht erreichbar."));
-      })
-    );
-  }
 }
