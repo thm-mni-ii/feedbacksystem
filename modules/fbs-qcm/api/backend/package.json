@@ -18,7 +18,7 @@
     "frontend": "../../web",
     "jsonwebtoken": "^9.0.2",
     "jwks-rsa": "^4.1.0",
-    "mongodb": "^6.5.0"
+    "mongodb": "^7.9.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.13",
