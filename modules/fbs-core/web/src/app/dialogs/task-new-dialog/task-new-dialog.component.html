@@ -78,6 +78,7 @@
     <!--        <mat-datepicker #picker></mat-datepicker>-->
     <!--      </mat-form-field>-->
 
+    @if (!datePickerDisabled) {
     <div class="col deadline">
       <mat-form-field>
         <mat-label>{{
@@ -116,6 +117,7 @@
         <mat-timepicker #timePicker></mat-timepicker>
       </mat-form-field>
     </div>
+    }
 
     <mat-slide-toggle
       value="datePickerDisabled"
