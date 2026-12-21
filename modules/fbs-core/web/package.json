@@ -45,7 +45,7 @@
     "i18next": "^25.10.10",
     "i18next-browser-languagedetector": "^7.1.0",
     "katex": "^0.16.11",
-    "mammoth": "^1.9.0",
+    "mammoth": "^1.12.3",
     "marked": "^18.1.1",
     "marked-katex-extension": "^5.1.13",
     "mathlive": "^0.98.5",
